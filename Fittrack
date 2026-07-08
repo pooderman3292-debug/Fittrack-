@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Free Workout Progress Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-white min-h-screen p-4 md:p-8">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-3 mb-2">
+            <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">FitTrack Pro</h1>
+        </div>
+        <p class="text-gray-400 text-sm md:text-base">Upload photos. Track progress. See results. Completely free.</p>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Panel: Upload & Controls -->
+        <div class="lg:col-span-1 space-y-4">
+            <!-- Upload Zone -->
+            <div id="uploadZone" class="border-2 border-dashed border-gray-700 rounded-2xl p-8 text-center hover:border-emerald-500 hover:bg-gray-900/50 transition-all cursor-pointer group" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleUpload(event)">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-800 group-hover:bg-emerald-500/20 flex items-center justify-center transition-colors">
+                    <svg class="w-8 h-8 text-gray-400 group-hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <p class="font-semibold text-gray-300">Click here to upload a photo</p>
+                <p class="text-xs text-gray-500 mt-1">JPG, PNG, WEBP • Max 10MB</p>
+            </div>
+
+            <!-- Quick Stats Input -->
+            <div class="bg-gray-900/80 rounded-2xl p-5 border border-gray-800">
+                <h3 class="font-semibold text-emerald-400 mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Log Today's Stats
+                </h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs text-gray-500 uppercase tracking-wider">Weight (kg)</label>
+                        <input type="number" id="weightInput" placeholder="75.5" class="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-emerald-500 focus:outline-none transition-colors" onchange="updateStats()">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 uppercase tracking-wider">Body Fat %</label>
+                        <input type="number" id="bfInput" placeholder="18.5" class="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-emerald-500 focus:outline-none transition-colors" onchange="updateStats()">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 uppercase tracking-wider">Workout Type</label>
+                        <select id="workoutType" class="w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-emerald-500 focus:outline-none transition-colors" onchange="updateStats()">
+                            <option value="strength">Strength Training</option>
+                            <option value="cardio">Cardio / HIIT</option>
+                            <option value="mixed">Mixed</option>
+                            <option value="rest">Rest Day</option>
+                        </select>
+                    </div>
+                    <button onclick="saveEntry()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Save Entry
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tips Card -->
+            <div class="bg-gradient-to-br from-emerald-900/30 to-cyan-900/30 rounded-2xl p-5 border border-emerald-500/20">
+                <h4 class="font-semibold text-emerald-300 mb-2 text-sm">💡 Pro Tip</h4>
+                <p id="tipText" class="text-xs text-gray-400 leading-relaxed">Take photos in the same lighting, at the same time of day, wearing similar clothes for the most accurate visual comparison.</p>
+            </div>
+        </div>
+
+        <!-- Center & Right: Visualization -->
+        <div class="lg:col-span-2 space-y-4">
+            
+            <!-- Photo Preview Area -->
+            <div class="bg-gray-900/80 rounded-2xl border border-gray-800 overflow-hidden min-h-[320px] relative">
+                <div id="photoPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
+                    <svg class="w-16 h-16 mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <p class="text-sm">Your progress photo will appear here</p>
+                    <p class="text-xs text-gray-700 mt-1">Upload a photo to see your progress</p>
+                </div>
+                <img id="previewImg" class="w-full h-full object-cover hidden" alt="Progress photo">
+                
+                <!-- Analysis Overlay -->
+                <div id="analysisOverlay" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-950 via-gray-950/90 to-transparent p-6 hidden">
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <p class="text-xs text-emerald-400 font-mono uppercase tracking-widest mb-1">Photo Logged</p>
+                            <p class="text-lg font-bold">Entry for <span id="photoDate" class="text-cyan-400"></span></p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-emerald-400" id="confidenceScore">--</div>
+                            <div class="text-xs text-gray-500">Tracking Active</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Charts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Weight Chart -->
+                <div class="bg-gray-900/80 rounded-2xl p-5 border border-gray-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-300 text-sm">Weight Trend</h3>
+                        <span id="weightChange" class="text-xs font-mono px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-400">--</span>
+                    </div>
+                    <canvas id="weightChart" width="300" height="150" class="w-full"></canvas>
+                </div>
+
+                <!-- Body Fat Chart -->
+                <div class="bg-gray-900/80 rounded-2xl p-5 border border-gray-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-300 text-sm">Body Fat %</h3>
+                        <span id="bfChange" class="text-xs font-mono px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-400">--</span>
+                    </div>
+                    <canvas id="bfChart" width="300" height="150" class="w-full"></canvas>
+                </div>
+            </div>
+
+            <!-- Timeline / Gallery -->
+            <div class="bg-gray-900/80 rounded-2xl p-5 border border-gray-800">
+                <h3 class="font-semibold text-gray-300 text-sm mb-4">Progress Timeline</h3>
+                <div id="timeline" class="flex gap-3 overflow-x-auto pb-2" style="scrollbar-width: none;">
+                    <div class="flex-shrink-0 w-24 text-center">
+                        <div class="w-20 h-20 mx-auto rounded-xl bg-gray-800 border-2 border-dashed border-gray-700 flex items-center justify-center mb-2">
+                            <span class="text-xs text-gray-600">Start</span>
+                        </div>
+                        <p class="text-xs text-gray-500">Day 1</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-gray-900/80 rounded-xl p-4 border border-gray-800 text-center">
+                    <p class="text-2xl font-bold text-emerald-400" id="totalEntries">0</p>
+                    <p class="text-xs text-gray-500 mt-1">Entries Logged</p>
+                </div>
+                <div class="bg-gray-900/80 rounded-xl p-4 border border-gray-800 text-center">
+                    <p class="text-2xl font-bold text-cyan-400" id="streakDays">0</p>
+                    <p class="text-xs text-gray-500 mt-1">Day Streak</p>
+                </div>
+                <div class="bg-gray-900/80 rounded-xl p-4 border border-gray-800 text-center">
+                    <p class="text-2xl font-bold text-purple-400" id="workoutsDone">0</p>
+                    <p class="text-xs text-gray-500 mt-1">Workouts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-8 text-xs text-gray-600">
+        <p>All data stays in your browser. No cloud. No accounts. 100% free forever.</p>
+    </div>
+
+    <script>
+        // State
+        let entries = JSON.parse(localStorage.getItem('fittrack_entries') || '[]');
+        let currentPhoto = null;
+        const tips = [
+            "Take photos in the same lighting, at the same time of day, wearing similar clothes for the most accurate visual comparison.",
+            "Consistency beats intensity. Logging rest days is just as important as logging workouts.",
+            "Weigh yourself at the same time each morning after using the bathroom for the most consistent readings.",
+            "Progress photos often show changes before the scale does. Trust the process!",
+            "Body recomposition means you might gain muscle and lose fat simultaneously — the scale might not move much."
+        ];
+
+        // Initialize
+        document.getElementById('tipText').textContent = tips[Math.floor(Math.random() * tips.length)];
+        renderCharts();
+        updateSummary();
+        renderTimeline();
+
+        function handleUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentPhoto = evt.target.result;
+                const img = document.getElementById('previewImg');
+                const placeholder = document.getElementById('photoPlaceholder');
+                const overlay = document.getElementById('analysisOverlay');
+                
+                img.src = currentPhoto;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                overlay.classList.remove('hidden');
+                
+                document.getElementById('photoDate').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                document.getElementById('confidenceScore').textContent = 'Active';
+                
+                // Auto-fill date-based suggestion
+                if (!document.getElementById('weightInput').value) {
+                    const lastEntry = entries[entries.length - 1];
+                    if (lastEntry) document.getElementById('weightInput').value = lastEntry.weight;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateStats() {
+            // Live validation feedback could go here
+        }
+
+        function saveEntry() {
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            const bf = parseFloat(document.getElementById('bfInput').value);
+            const type = document.getElementById('workoutType').value;
+            
+            if (!weight) {
+                alert('Please enter your weight');
+                return;
+            }
+            
+            const entry = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                weight: weight,
+                bf: bf || null,
+                type: type,
+                photo: currentPhoto
+            };
+            
+            entries.push(entry);
+            localStorage.setItem('fittrack_entries', JSON.stringify(entries));
+            
+            // Reset
+            document.getElementById('weightInput').value = '';
+            document.getElementById('bfInput').value = '';
+            currentPhoto = null;
+            document.getElementById('previewImg').classList.add('hidden');
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+            document.getElementById('analysisOverlay').classList.add('hidden');
+            
+            // Refresh
+            renderCharts();
+            updateSummary();
+            renderTimeline();
+            
+            // New tip
+            document.getElementById('tipText').textContent = tips[Math.floor(Math.random() * tips.length)];
+        }
+
+        function renderCharts() {
+            if (entries.length < 2) {
+                drawEmptyChart('weightChart', 'Log at least 2 entries to see trends');
+                drawEmptyChart('bfChart', 'Log body fat % to visualize changes');
+                return;
+            }
+            
+            const sorted = [...entries].sort((a,b) => new Date(a.date) - new Date(b.date));
+            const labels = sorted.map(e => new Date(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const weights = sorted.map(e => e.weight);
+            const bfs = sorted.map(e => e.bf).filter(x => x !== null);
+            
+            drawLineChart('weightChart', labels, weights, '#10b981', 2);
+            
+            if (bfs.length >= 2) {
+                const bfLabels = sorted.filter(e => e.bf !== null).map(e => new Date(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                drawLineChart('bfChart', bfLabels, bfs, '#06b6d4', 2);
+            } else {
+                drawEmptyChart('bfChart', 'Log body fat % to visualize changes');
+            }
+            
+            // Calculate changes
+            const first = weights[0];
+            const last = weights[weights.length - 1];
+            const diff = (last - first).toFixed(1);
+            const sign = diff > 0 ? '+' : '';
+            const color = diff <= 0 ? 'text-emerald-400' : 'text-amber-400';
+            document.getElementById('weightChange').className = `text-xs font-mono px-2 py-1 rounded-full bg-emerald-500/10 ${color}`;
+            document.getElementById('weightChange').textContent = `${sign}${diff} kg`;
+            
+            if (bfs.length >= 2) {
+                const bfFirst = bfs[0];
+                const bfLast = bfs[bfs.length - 1];
+                const bfDiff = (bfLast - bfFirst).toFixed(1);
+                const bfSign = bfDiff > 0 ? '+' : '';
+                const bfColor = bfDiff <= 0 ? 'text-cyan-400' : 'text-amber-400';
+                document.getElementById('bfChange').className = `text-xs font-mono px-2 py-1 rounded-full bg-cyan-500/10 ${bfColor}`;
+                document.getElementById('bfChange').textContent = `${bfSign}${bfDiff}%`;
+            }
+        }
+
+        function drawLineChart(canvasId, labels, data, color, lineWidth) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const padding = 30;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            const min = Math.min(...data) * 0.98;
+            const max = Math.max(...data) * 1.02;
+            const range = max - min || 1;
+            
+            // Grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (h - 2 * padding) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(w - padding, y);
+                ctx.stroke();
+            }
+            
+            // Line
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            
+            data.forEach((val, i) => {
+                const x = padding + (w - 2 * padding) * (i / (data.length - 1 || 1));
+                const y = padding + (h - 2 * padding) * (1 - (val - min) / range);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            
+            // Gradient fill
+            ctx.lineTo(padding + (w - 2 * padding), h - padding);
+            ctx.lineTo(padding, h - padding);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, padding, 0, h - padding);
+            grad.addColorStop(0, color + '33');
+            grad.addColorStop(1, color + '00');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            
+            // Points
+            data.forEach((val, i) => {
+                const x = padding + (w - 2 * padding) * (i / (data.length - 1 || 1));
+                const y = padding + (h - 2 * padding) * (1 - (val - min) / range);
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        function drawEmptyChart(canvasId, message) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(message, canvas.width / 2, canvas.height / 2);
+        }
+
+        function updateSummary() {
+            document.getElementById('totalEntries').textContent = entries.length;
+            document.getElementById('workoutsDone').textContent = entries.filter(e => e.type !== 'rest').length;
+            
+            // Calculate streak
+            if (entries.length === 0) {
+                document.getElementById('streakDays').textContent = '0';
+                return;
+            }
+            const sorted = [...entries].sort((a,b) => new Date(b.date) - new Date(a.date));
+            let streak = 1;
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            
+            for (let i = 0; i < sorted.length - 1; i++) {
+                const curr = new Date(sorted[i].date);
+                const next = new Date(sorted[i+1].date);
+                curr.setHours(0,0,0,0);
+                next.setHours(0,0,0,0);
+                const diff = (curr - next) / (1000 * 60 * 60 * 24);
+                if (diff === 1) streak++;
+                else break;
+            }
+            document.getElementById('streakDays').textContent = streak;
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline');
+            // Keep the "Start" placeholder, remove dynamic entries
+            while (container.children.length > 1) {
+                container.removeChild(container.lastChild);
+            }
+            
+            const sorted = [...entries].sort((a,b) => new Date(a.date) - new Date(b.date));
+            sorted.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'flex-shrink-0 w-24 text-center';
+                const dateStr = new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                
+                if (entry.photo) {
+                    div.innerHTML = `
+                        <div class="w-20 h-20 mx-auto rounded-xl overflow-hidden border-2 border-emerald-500/50 mb-2 relative group cursor-pointer">
+                            <img src="${entry.photo}" class="w-full h-full object-cover" alt="Progress">
+                            <div class="absolute inset-0 bg-emerald-500/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        <p class="text-xs text-emerald-400 font-medium">${dateStr}</p>
+                        <p class="text-[10px] text-gray-600">${entry.weight}kg</p>
+                    `;
+                } else {
+                    const typeColors = { strength: 'bg-orange-500/20 text-orange-400', cardio: 'bg-red-500/20 text-red-400', mixed: 'bg-purple-500/20 text-purple-400', rest: 'bg-gray-700 text-gray-400' };
+                    const color = typeColors[entry.type] || typeColors.rest;
+                    div.innerHTML = `
+                        <div class="w-20 h-20 mx-auto rounded-xl ${color} border border-gray-700 flex flex-col items-center justify-center mb-2">
+                            <span class="text-lg font-bold">${entry.weight}</span>
+                            <span class="text-[10px] opacity-70">kg</span>
+                        </div>
+                        <p class="text-xs text-gray-400">${dateStr}</p>
+                        <p class="text-[10px] text-gray-600 capitalize">${entry.type}</p>
+                    `;
+                }
+                container.appendChild(div);
+            });
+        }
+
+        // Drag and drop support
+        const uploadZone = document.getElementById('uploadZone');
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('border-emerald-500', 'bg-gray-900/50'); });
+        uploadZone.addEventListener('dragleave', (e) => { e.preventDefault(); uploadZone.classList.remove('border-emerald-500', 'bg-gray-900/50'); });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-emerald-500', 'bg-gray-900/50');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const evt = { target: { files: files } };
+                handleUpload(evt);
+            }
+        });
+    </script>
+</body>
+</html>
